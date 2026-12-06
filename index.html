@@ -71,6 +71,7 @@ textarea{min-height:90px;resize:vertical}
 <header>
   <h1>Termo<b>Studio</b></h1>
   <span class="pill" id="pill">rozłączona</span>
+  <button class="btn" id="bLang" aria-label="Language">EN</button>
   <button class="btn" id="bConn">Połącz</button>
 </header>
 
@@ -78,17 +79,17 @@ textarea{min-height:90px;resize:vertical}
   <div id="warn"></div>
 
   <div class="stage" id="stage">
-    <div class="paper"><div class="empty" id="empty">Wybierz zdjęcie, wpisz tekst albo wczytaj wzorzec kalibracyjny.</div><canvas id="cv" hidden></canvas></div>
+    <div class="paper"><div class="empty" id="empty" data-t="Wybierz zdjęcie, wpisz tekst albo wczytaj wzorzec kalibracyjny.">Wybierz zdjęcie, wpisz tekst albo wczytaj wzorzec kalibracyjny.</div><canvas id="cv" hidden></canvas></div>
   </div>
   <div class="info" id="info"></div>
 
   <div class="tools">
-    <button class="btn" id="bPick">Zdjęcie</button>
-    <button class="btn" id="bCam">Aparat</button>
-    <button class="btn" id="bCal">Wzorzec</button>
-    <button class="btn" id="bClr">Wyczyść</button>
-    <button class="btn" id="bZoom">Lupa</button>
-    <button class="btn" id="bSim">Papier</button>
+    <button class="btn" id="bPick" data-t="Zdjęcie">Zdjęcie</button>
+    <button class="btn" id="bCam" data-t="Aparat">Aparat</button>
+    <button class="btn" id="bCal" data-t="Wzorzec">Wzorzec</button>
+    <button class="btn" id="bClr" data-t="Wyczyść">Wyczyść</button>
+    <button class="btn" id="bZoom" data-t="Lupa">Lupa</button>
+    <button class="btn" id="bSim" data-t="Papier">Papier</button>
   </div>
   <input type="file" id="fPick" accept="image/*" hidden>
   <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -96,14 +97,14 @@ textarea{min-height:90px;resize:vertical}
   <div id="panels"></div>
 
   <details>
-    <summary>Dziennik Bluetooth</summary>
+    <summary data-t="Dziennik Bluetooth">Dziennik Bluetooth</summary>
     <div class="body"><pre id="log"></pre></div>
   </details>
 </main>
 
 <div class="bar">
-  <div class="prog"><span id="pTxt">Gotowa</span><div class="track"><div class="fill" id="pFill"></div></div></div>
-  <button class="btn ac" id="bPrint">Drukuj</button>
+  <div class="prog"><span id="pTxt">…</span><div class="track"><div class="fill" id="pFill"></div></div></div>
+  <button class="btn ac" id="bPrint" data-t="Drukuj">Drukuj</button>
 </div>
 
 <script>
@@ -120,11 +121,58 @@ const DEF={
   depth:1,algo:'fs',thr:128,str:95,serp:true,cell:6,ang:45,wave:0,
   // drukarka
   proto:'auto',paperW:384,mxInt:93,energy:25,speed:32,quality:3,feed:60,flipOut:'auto',
-  lsb:true,nswap:false,copies:1,chunk:180,delay:10,showAll:false
+  lsb:true,nswap:false,copies:1,chunk:180,delay:10,showAll:false,
+  lang:(navigator.language||'').toLowerCase().startsWith('pl')?'pl':'en'
 };
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('termo.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('termo.v1',JSON.stringify(S))}catch(e){}};
+
+/* ============ JĘZYKI / LANGUAGES ============ */
+const EN={
+ 'Wybierz zdjęcie, wpisz tekst albo wczytaj wzorzec kalibracyjny.':'Pick a photo, type some text or load the calibration chart.',
+ 'Zdjęcie':'Photo','Aparat':'Camera','Wzorzec':'Chart','Wyczyść':'Clear','Lupa':'Zoom','Papier':'Paper',
+ 'Dziennik Bluetooth':'Bluetooth log','Drukuj':'Print','Gotowa':'Ready','Połącz':'Connect','Rozłącz':'Disconnect',
+ 'rozłączona':'disconnected','drukarka':'printer','klasyczny':'classic',
+ 'Presety':'Presets','Tekst i podpis':'Text & caption','Kadr i układ':'Crop & layout','Tonalność':'Tone','Raster':'Dithering','Drukarka':'Printer','Zaawansowane (transmisja)':'Advanced (transfer)',
+ 'Tekst (osobno albo jako podpis pod zdjęciem)':'Text (on its own or as a caption)','Krój':'Typeface','Rozmiar':'Size','Interlinia':'Line height',
+ 'Wyrównanie':'Alignment','Lewo':'Left','Środek':'Center','Prawo':'Right','Położenie względem obrazu':'Position relative to image','Nad':'Above','Pod':'Below','Pogrubienie':'Bold',
+ 'Caveat (odręczny)':'Caveat (handwritten)','Systemowy szeryfowy':'System serif','Systemowy bezszeryfowy':'System sans-serif','Systemowy maszynowy':'System monospace',
+ 'Obrót':'Rotation','Odbicie lustrzane':'Mirror','Szerokość na papierze':'Width on paper','Przytnij górę':'Crop top','Przytnij dół':'Crop bottom','Przytnij lewo':'Crop left','Przytnij prawo':'Crop right',
+ 'Auto-poziomy (rozciągnij histogram)':'Auto levels (stretch histogram)','Obcięcie skrajnych tonów':'Tone clipping','Jasność':'Brightness','Kontrast':'Contrast','Gamma (półtony)':'Gamma (midtones)',
+ 'Papier termiczny „puchnie” – gamma 1,1–1,4 rozjaśnia półtony i ratuje cienie.':'Thermal paper has dot gain – a gamma of 1.1–1.4 lightens midtones and keeps shadow detail.',
+ 'Wyostrzenie':'Sharpening','Promień wyostrzenia':'Sharpening radius','Negatyw':'Invert',
+ 'Głębia':'Depth','1 bit (czerń/biel)':'1 bit (black/white)','16 odcieni (MXW01)':'16 shades (MXW01)','Algorytm':'Algorithm','Próg':'Threshold','Siła dyfuzji błędu':'Error diffusion strength',
+ 'Przebieg serpentynowy (mniej smug)':'Serpentine scan (fewer streaks)','Wielkość komórki':'Cell size','Kąt rastra':'Screen angle','Falowanie linii':'Line waviness',
+ 'Raster kropkowy':'Halftone dots','Grawerunek liniowy':'Line engraving','Szum losowy':'Random noise','Próg (czysta grafika)':'Threshold (clean graphics)',
+ 'Protokół':'Protocol','GB/MX klasyczny':'GB/MX classic','Intensywność (MXW01)':'Intensity (MXW01)','Energia grzania (klasyczny)':'Heating energy (classic)',
+ 'Prędkość – niższa = ciemniej (klasyczny)':'Speed – lower = darker (classic)','Jakość (klasyczny)':'Quality (classic)','Wysuw po wydruku':'Feed after print',' linii':' lines',
+ 'Kopie':'Copies','Obróć 180° przy wysyłce':'Rotate 180° when sending','Tak':'Yes','Nie':'No','Szerokość głowicy':'Print head width',
+ 'Pokaż wszystkie urządzenia BT przy łączeniu':'Show all Bluetooth devices when connecting',
+ 'Rozmiar paczki BLE':'BLE packet size','Odstęp między paczkami':'Delay between packets','Bity od najmłodszego (LSB first)':'LSB first bit order',
+ 'Zamień kolejność półbajtów (tryb 16 odcieni)':'Swap nibbles (16-shade mode)',
+ 'Jeśli wydruk się rwie albo gubi linie – zmniejsz paczkę i zwiększ odstęp. Jeśli obraz jest „pocięty” w paski po 8 px – przełącz LSB.':'If the print stalls or skips lines, lower the packet size and increase the delay. If the image is chopped into 8 px stripes, toggle LSB.',
+ 'Fotografia':'Photo','Portret miękki':'Soft portrait','Szkic / komiks':'Sketch / comic','Raster pop-art':'Pop-art halftone','Grawerunek':'Engraving','Tekst / QR / logo':'Text / QR / logo',
+ '+ Zapisz bieżący':'+ Save current','Nazwa presetu i Enter':'Preset name, then Enter','Np. data, cytat, notatka…':'E.g. a date, a quote, a note…',
+ 'Kalibracja':'Calibration','Zażółć gęślą jaźń':'The quick brown fox','mm papieru':'mm of paper','16 odcieni':'16 shades',
+ 'Łączenie z ':'Connecting to ','urządzeniem':'device','próba ':'attempt ','Nie udało się połączyć':'Could not connect',
+ 'Brak usługi AE30/AF30 – to chyba nie ta drukarka':'No AE30/AF30 service – this does not look like a supported printer',
+ 'charakterystyki: ':'characteristics: ','połączono: ':'connected: ','protokół ':'protocol ','Połączono':'Connected','Błąd: ':'Error: ','błąd: ':'error: ','rozłączono':'disconnected',
+ 'Ta przeglądarka nie obsługuje Web Bluetooth. Otwórz aplikację w Chrome (Android, Windows, macOS, Linux).':'This browser does not support Web Bluetooth. Open the app in Chrome (Android, Windows, macOS, Linux).',
+ 'Web Bluetooth wymaga bezpiecznego adresu (https:// albo localhost). Otwórz aplikację z hostingu https, np. GitHub Pages.':'Web Bluetooth needs a secure address (https:// or localhost). Open the app from an https host, e.g. GitHub Pages.',
+ 'Drukarka odrzuciła zadanie (brak papieru? pokrywa? bateria?) kod ':'The printer rejected the job (out of paper? lid open? battery?) code ',
+ 'brak potwierdzenia A9 – wysyłam mimo to':'no A9 acknowledgement – sending anyway','Wysyłanie ':'Sending ','Drukowanie ':'Printing ',
+ 'nie doczekano się 0xAA (koniec) – to zwykle nic groźnego':'no 0xAA (done) received – usually harmless','pakietów':'packets',
+ 'Najpierw coś wybierz do druku':'Choose something to print first','Ten protokół drukuje tylko 1 bit – przeliczam':'This protocol prints 1 bit only – recalculating','Gotowe ✓':'Done ✓'
+};
+const tr=s=>S.lang==='en'&&s!=null?(EN[s]??s):s;
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=tr(el.dataset.t));
+  document.getElementById('bLang').textContent=S.lang==='pl'?'EN':'PL';
+  if(!busy)document.getElementById('pTxt').textContent=tr('Gotowa');
+  setPill();buildPanels();if(document.getElementById('warn').style.display==='block')showWarn();schedule();
+}
 
 const FONTS=[['IBM Plex Sans','IBM Plex Sans'],['IBM Plex Mono','IBM Plex Mono'],['Playfair Display','Playfair Display'],['Oswald','Oswald'],['Caveat','Caveat (odręczny)'],['serif','Systemowy szeryfowy'],['sans-serif','Systemowy bezszeryfowy'],['monospace','Systemowy maszynowy']];
 const ALGOS=[['fs','Floyd–Steinberg'],['atkinson','Atkinson'],['jjn','Jarvis–Judice–Ninke'],['stucki','Stucki'],['burkes','Burkes'],['sierra','Sierra Lite'],['bayer4','Bayer 4×4'],['bayer8','Bayer 8×8'],['halftone','Raster kropkowy'],['lines','Grawerunek liniowy'],['noise','Szum losowy'],['threshold','Próg (czysta grafika)']];
@@ -200,45 +248,45 @@ const PRESETS={
 
 /* ============ UI ============ */
 const $=id=>document.getElementById(id);
-const fmt=v=>(Math.round(v*100)/100).toString().replace('.',',');
+const fmt=v=>(Math.round(v*100)/100).toString().replace('.',S.lang==='pl'?',':'.');
 const when={};
 function buildPanels(){
   const root=$('panels');root.innerHTML='';
   for(const P of PANELS){
     const d=document.createElement('details');if(P.open)d.open=true;
-    d.innerHTML=`<summary>${P.t}</summary><div class="body"></div>`;
+    d.innerHTML=`<summary>${tr(P.t)}</summary><div class="body"></div>`;
     const b=d.querySelector('.body');
     for(const c of P.c){
       const [type,key,label]=c;let el=document.createElement('div');
       if(type==='presets'){
         el.className='presets';
         const all=Object.assign({},PRESETS,userPresets());
-        el.innerHTML=Object.keys(all).map(n=>`<button data-p="${n.replace(/"/g,'&quot;')}">${n.replace(/</g,'&lt;')}</button>`).join('')+`<button data-save="1">+ Zapisz bieżący</button>`;
-        el.onclick=e=>{const p=e.target.dataset.p;if(p){Object.assign(S,all[p]);save();syncUI();schedule()}else if(e.target.dataset.save){const inp=document.createElement('input');inp.type='text';inp.placeholder='Nazwa presetu i Enter';el.after(inp);inp.focus();inp.onkeydown=k=>{if(k.key==='Enter'&&inp.value.trim()){const u=userPresets();const keys=['auto','clip','bri','con','gam','sharp','srad','inv','depth','algo','thr','str','serp','cell','ang','wave'];u[inp.value.trim()]=Object.fromEntries(keys.map(k=>[k,S[k]]));try{localStorage.setItem('termo.presets',JSON.stringify(u))}catch(e){}buildPanels()}}}};
+        el.innerHTML=Object.keys(all).map(n=>`<button data-p="${n.replace(/"/g,'&quot;')}">${tr(n).replace(/</g,'&lt;')}</button>`).join('')+`<button data-save="1">${tr('+ Zapisz bieżący')}</button>`;
+        el.onclick=e=>{const p=e.target.dataset.p;if(p){Object.assign(S,all[p]);save();syncUI();schedule()}else if(e.target.dataset.save){const inp=document.createElement('input');inp.type='text';inp.placeholder=tr('Nazwa presetu i Enter');el.after(inp);inp.focus();inp.onkeydown=k=>{if(k.key==='Enter'&&inp.value.trim()){const u=userPresets();const keys=['auto','clip','bri','con','gam','sharp','srad','inv','depth','algo','thr','str','serp','cell','ang','wave'];u[inp.value.trim()]=Object.fromEntries(keys.map(k=>[k,S[k]]));try{localStorage.setItem('termo.presets',JSON.stringify(u))}catch(e){}buildPanels()}}}};
         b.append(el);continue;
       }
-      if(type==='p'){el=document.createElement('p');el.className='hint';el.textContent=key;b.append(el);continue}
+      if(type==='p'){el=document.createElement('p');el.className='hint';el.textContent=tr(key);b.append(el);continue}
       const cond=c.find(x=>typeof x==='function');
       if(type==='sl'){
-        const [, ,,min,max,step,unit]=c;el.className='row';
-        el.innerHTML=`<span>${label}</span><output></output><input type="range" min="${min}" max="${max}" step="${step}">`;
+        const [, ,,min,max,step,u]=c,unit=tr(u);el.className='row';
+        el.innerHTML=`<span>${tr(label)}</span><output></output><input type="range" min="${min}" max="${max}" step="${step}">`;
         const r=el.querySelector('input'),o=el.querySelector('output');
         r.oninput=()=>{S[key]=+r.value;o.textContent=fmt(S[key])+unit;changed()};
         el._sync=()=>{r.value=S[key];o.textContent=fmt(S[key])+unit};
       }else if(type==='ck'){
         el=document.createElement('label');el.className='sw';
-        el.innerHTML=`<span>${label}</span><input type="checkbox">`;
+        el.innerHTML=`<span>${tr(label)}</span><input type="checkbox">`;
         const i=el.querySelector('input');i.onchange=()=>{S[key]=i.checked;changed()};el._sync=()=>{i.checked=!!S[key]};
       }else if(type==='sel'){
-        el.className='row';el.innerHTML=`<span>${label}</span><select>${c[3].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
+        el.className='row';el.innerHTML=`<span>${tr(label)}</span><select>${c[3].map(([v,t])=>`<option value="${v}">${tr(t)}</option>`).join('')}</select>`;
         const s=el.querySelector('select');s.onchange=()=>{S[key]=s.value;changed()};el._sync=()=>{s.value=S[key]};
       }else if(type==='seg'){
-        el.className='row';el.innerHTML=`<span>${label}</span><div class="seg">${c[3].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>`;
+        el.className='row';el.innerHTML=`<span>${tr(label)}</span><div class="seg">${c[3].map(([v,t])=>`<button data-v="${v}">${tr(t)}</button>`).join('')}</div>`;
         const opts=c[3];
         el.querySelectorAll('button').forEach((bt,i)=>bt.onclick=()=>{S[key]=opts[i][0];changed();el._sync()});
         el._sync=()=>el.querySelectorAll('button').forEach((bt,i)=>bt.classList.toggle('on',opts[i][0]==S[key]));
       }else if(type==='ta'){
-        el.className='row';el.innerHTML=`<span>${label}</span><textarea placeholder="Np. data, cytat, notatka…"></textarea>`;
+        el.className='row';el.innerHTML=`<span>${tr(label)}</span><textarea placeholder="${tr('Np. data, cytat, notatka…')}"></textarea>`;
         const t=el.querySelector('textarea');t.oninput=()=>{S[key]=t.value;changed()};el._sync=()=>{if(t.value!==S[key])t.value=S[key]};
       }
       el.classList.add('ctl');el._cond=cond;b.append(el);
@@ -267,20 +315,21 @@ $('bClr').onclick=()=>{src=null;S.txt='';save();syncUI();schedule()};
 $('bZoom').onclick=()=>{$('stage').classList.toggle('zoom');$('bZoom').classList.toggle('sel')};
 $('bSim').onclick=()=>{$('stage').classList.toggle('sim');$('bSim').classList.toggle('sel')};
 $('bCal').onclick=()=>{src=calibration();schedule()};
+$('bLang').onclick=()=>{S.lang=S.lang==='pl'?'en':'pl';save();applyLang();if(src&&src._cal){src=calibration()}};
 
 function calibration(){
   const W=384,c=document.createElement('canvas');c.width=W;c.height=420;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,420);x.fillStyle='#000';
-  x.font='700 22px "IBM Plex Sans",sans-serif';x.fillText('Kalibracja',8,28);
-  x.font='12px "IBM Plex Mono",monospace';x.fillText(new Date().toLocaleDateString('pl-PL'),280,28);
+  x.font='700 22px "IBM Plex Sans",sans-serif';x.fillText(tr('Kalibracja'),8,28);
+  x.font='12px "IBM Plex Mono",monospace';x.fillText(new Date().toLocaleDateString(S.lang==='pl'?'pl-PL':'en-GB'),280,28);
   for(let i=0;i<16;i++){const v=Math.round(255-i*17),cx=(i%8)*48,cy=44+Math.floor(i/8)*64;
     x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(cx+2,cy,44,44);x.fillStyle='#000';x.font='11px "IBM Plex Mono",monospace';x.fillText(Math.round(i/15*100)+'%',cx+6,cy+57)}
   const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#fff');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,182,W,40);
   x.fillStyle='#000';
   for(let i=0;i<4;i++){const w=i+1;for(let k=0;k<8;k++)x.fillRect(8+i*94+k*w*2,236,w,50)}
   for(let yy=0;yy<40;yy++)for(let xx=0;xx<40;xx++)if((xx+yy)&1)x.fillRect(330+xx,236+yy,1,1);
-  [10,14,20,28].forEach((s,i)=>{x.font=`${s}px "IBM Plex Sans",sans-serif`;x.fillText(`${s}px Zażółć gęślą jaźń`,8,310+i*30)});
-  return c;
+  [10,14,20,28].forEach((s,i)=>{x.font=`${s}px "IBM Plex Sans",sans-serif`;x.fillText(`${s}px `+tr('Zażółć gęślą jaźń'),8,310+i*30)});
+  c._cal=true;return c;
 }
 
 /* ============ OBRÓBKA ============ */
@@ -427,8 +476,8 @@ async function render(){
   const pr=244,pg=240,pb=230,ir=28,ig=28,ib=34;
   for(let i=0,j=0;i<r.lv.length;i++,j+=4){const a=r.lv[i]/M;d[j]=pr+(ir-pr)*a;d[j+1]=pg+(ig-pg)*a;d[j+2]=pb+(ib-pb)*a;d[j+3]=255}
   x.putImageData(id,0,0);
-  const name=(ALGOS.find(a=>a[0]===S.algo)||[])[1];
-  $('info').innerHTML=[`${r.w} × ${r.h} px`,`${(r.h/8).toFixed(0)} mm papieru`,r.L===16?'16 odcieni':'1 bit',name].map(s=>`<span>${s}</span>`).join('');
+  const name=tr((ALGOS.find(a=>a[0]===S.algo)||[])[1]);
+  $('info').innerHTML=[`${r.w} × ${r.h} px`,`${(r.h/8).toFixed(0)} `+tr('mm papieru'),r.L===16?tr('16 odcieni'):'1 bit',name].map(s=>`<span>${s}</span>`).join('');
 }
 
 /* ============ BLUETOOTH ============ */
@@ -438,7 +487,7 @@ const crc8=d=>{let c=0;for(const b of d)c=CRC[(c^b)&255];return c};
 function pkt(h0,h1,cmd,data){const n=data.length,b=new Uint8Array(8+n);b.set([h0,h1,cmd,0,n&255,n>>8]);b.set(data,6);b[6+n]=crc8(data);b[7+n]=0xFF;return b}
 const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,'0')).join(' ');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function log(s){const l=$('log');l.textContent=(l.textContent+new Date().toLocaleTimeString('pl-PL')+'  '+s+'\n').split('\n').slice(-250).join('\n');l.scrollTop=1e9}
+function log(s){const l=$('log');l.textContent=(l.textContent+new Date().toLocaleTimeString(S.lang==='pl'?'pl-PL':'en-GB')+'  '+s+'\n').split('\n').slice(-250).join('\n');l.scrollTop=1e9}
 
 const bt={dev:null,ctrl:null,note:null,data:null,proto:null,paused:false,waits:{}};
 function onNote(e){
@@ -448,7 +497,7 @@ function onNote(e){
 }
 function waitFor(cmd,ms){return new Promise(res=>{const t=setTimeout(()=>{delete bt.waits[cmd];res(null)},ms);bt.waits[cmd]=p=>{clearTimeout(t);res(p)}})}
 async function wr(ch,bytes){if(ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(bytes);else await ch.writeValue(bytes)}
-function setPill(){const p=$('pill');if(bt.dev&&bt.dev.gatt.connected){p.textContent=(bt.dev.name||'drukarka')+' · '+(bt.proto==='mxw'?'MXW01':'klasyczny');p.classList.add('on');$('bConn').textContent='Rozłącz'}else{p.textContent='rozłączona';p.classList.remove('on');$('bConn').textContent='Połącz'}}
+function setPill(){const p=$('pill');if(bt.dev&&bt.dev.gatt.connected){p.textContent=(bt.dev.name||tr('drukarka'))+' · '+(bt.proto==='mxw'?'MXW01':tr('klasyczny'));p.classList.add('on');$('bConn').textContent=tr('Rozłącz')}else{p.textContent=tr('rozłączona');p.classList.remove('on');$('bConn').textContent=tr('Połącz')}}
 async function connect(){
   if(!navigator.bluetooth){showWarn();return false}
   try{
@@ -456,25 +505,25 @@ async function connect(){
     if(S.showAll)opt.acceptAllDevices=true;
     else opt.filters=[{services:[0xae30]},{services:[0xaf30]},...['MX','GB','GT','YT','C9','X5','X6','X7','X8'].map(namePrefix=>({namePrefix}))];
     const dev=await navigator.bluetooth.requestDevice(opt);
-    status('Łączenie z '+(dev.name||'urządzeniem')+'…');
-    dev.addEventListener('gattserverdisconnected',()=>{log('rozłączono');setPill()});
-    let gatt;for(let i=0;i<3;i++){try{gatt=await dev.gatt.connect();break}catch(e){log('próba '+(i+1)+': '+e.message);await sleep(600)}}
-    if(!gatt)throw new Error('Nie udało się połączyć');
+    status(tr('Łączenie z ')+(dev.name||tr('urządzeniem'))+'…');
+    dev.addEventListener('gattserverdisconnected',()=>{log(tr('rozłączono'));setPill()});
+    let gatt;for(let i=0;i<3;i++){try{gatt=await dev.gatt.connect();break}catch(e){log(tr('próba ')+(i+1)+': '+e.message);await sleep(600)}}
+    if(!gatt)throw new Error(tr('Nie udało się połączyć'));
     let svc=null;for(const u of [0xae30,0xaf30]){try{svc=await gatt.getPrimaryService(u);break}catch(e){}}
-    if(!svc)throw new Error('Brak usługi AE30/AF30 – to chyba nie ta drukarka');
+    if(!svc)throw new Error(tr('Brak usługi AE30/AF30 – to chyba nie ta drukarka'));
     const chars=await svc.getCharacteristics(),by=id=>chars.find(c=>c.uuid.slice(4,8)===id);
     bt.ctrl=by('ae01')||by('af01');bt.note=by('ae02')||by('af02');bt.data=by('ae03')||by('af03');bt.dev=dev;
-    log('charakterystyki: '+chars.map(c=>c.uuid.slice(4,8)).join(', '));
+    log(tr('charakterystyki: ')+chars.map(c=>c.uuid.slice(4,8)).join(', '));
     bt.proto=(bt.data||/MXW/i.test(dev.name||''))?'mxw':'cat';
     if(bt.note){await bt.note.startNotifications();bt.note.addEventListener('characteristicvaluechanged',onNote)}
-    log('połączono: '+dev.name+' → protokół '+bt.proto);setPill();status('Połączono');schedule();
+    log(tr('połączono: ')+dev.name+' → '+tr('protokół ')+bt.proto);setPill();status(tr('Połączono'));schedule();
     return true;
-  }catch(e){if(e.name!=='NotFoundError')status('Błąd: '+e.message);log('błąd: '+e.message);return false}
+  }catch(e){if(e.name!=='NotFoundError')status(tr('Błąd: ')+e.message);log(tr('błąd: ')+e.message);return false}
 }
 $('bConn').onclick=async()=>{if(bt.dev&&bt.dev.gatt.connected){bt.dev.gatt.disconnect();setPill()}else await connect()};
 function status(t,frac){$('pTxt').textContent=t;if(frac!=null)$('pFill').style.width=(frac*100).toFixed(1)+'%'}
 function showWarn(){const w=$('warn');w.style.display='block';
-  w.textContent=window.isSecureContext?'Ta przeglądarka nie obsługuje Web Bluetooth. Otwórz aplikację w Chrome (Android, Windows, macOS, Linux).':'Web Bluetooth wymaga bezpiecznego adresu (https:// albo localhost). Otwórz aplikację z hostingu https, np. GitHub Pages.'}
+  w.textContent=window.isSecureContext?tr('Ta przeglądarka nie obsługuje Web Bluetooth. Otwórz aplikację w Chrome (Android, Windows, macOS, Linux).'):tr('Web Bluetooth wymaga bezpiecznego adresu (https:// albo localhost). Otwórz aplikację z hostingu https, np. GitHub Pages.')}
 
 /* Pakowanie wierszy */
 function rowAt(r,y,flip){const P=r.w,yy=flip?r.h-1-y:y,row=r.lv.subarray(yy*P,yy*P+P);return flip?Uint8Array.from(row).reverse():row}
@@ -498,11 +547,11 @@ async function printMXW(r,flip,copyLabel){
   let w=waitFor(0xA1,2500);await C(0xA1,[0]);const st=await w;
   if(st)log('status: '+hex(st));
   w=waitFor(0xA9,3000);await C(0xA9,[rows&255,rows>>8,0x30,L===16?2:0]);const ack=await w;
-  if(ack&&ack[0]!==0)throw new Error('Drukarka odrzuciła zadanie (brak papieru? pokrywa? bateria?) kod '+hex(ack));
-  if(!ack)log('brak potwierdzenia A9 – wysyłam mimo to');
-  await stream(bt.data||bt.ctrl,buf,'Wysyłanie '+copyLabel,0,1);
-  w=waitFor(0xAA,15000+rows/15*1000);await C(0xAD,[0]);status('Drukowanie '+copyLabel+'…',1);
-  if(!(await w))log('nie doczekano się 0xAA (koniec) – to zwykle nic groźnego');
+  if(ack&&ack[0]!==0)throw new Error(tr('Drukarka odrzuciła zadanie (brak papieru? pokrywa? bateria?) kod ')+hex(ack));
+  if(!ack)log(tr('brak potwierdzenia A9 – wysyłam mimo to'));
+  await stream(bt.data||bt.ctrl,buf,tr('Wysyłanie ')+copyLabel,0,1);
+  w=waitFor(0xAA,15000+rows/15*1000);await C(0xAD,[0]);status(tr('Drukowanie ')+copyLabel+'…',1);
+  if(!(await w))log(tr('nie doczekano się 0xAA (koniec) – to zwykle nic groźnego'));
 }
 async function printCat(r,flip,copyLabel){
   const parts=[],C=(cmd,d)=>parts.push(pkt(0x51,0x78,cmd,d)),e=Math.round(S.energy/100*0xFFFF);
@@ -512,31 +561,32 @@ async function printCat(r,flip,copyLabel){
   C(0xA1,[S.feed&255,S.feed>>8]);
   C(0xA6,[0xaa,0x55,0x17,0,0,0,0,0,0,0,0x17]);C(0xA3,[0]);
   const len=parts.reduce((a,p)=>a+p.length,0),buf=new Uint8Array(len);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
-  log(`→ ${parts.length} pakietów, ${len} B`);
-  await stream(bt.ctrl,buf,'Drukowanie '+copyLabel,0,1);
+  log(`→ ${parts.length} `+tr('pakietów')+`, ${len} B`);
+  await stream(bt.ctrl,buf,tr('Drukowanie ')+copyLabel,0,1);
 }
 let busy=false;
 $('bPrint').onclick=async()=>{
   if(busy)return;
-  if(!out){status('Najpierw coś wybierz do druku');return}
+  if(!out){status(tr('Najpierw coś wybierz do druku'));return}
   if(!(bt.dev&&bt.dev.gatt.connected)&&!(await connect()))return;
   busy=true;$('bPrint').disabled=true;let lock=null;
   try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
   try{
     const proto=S.proto==='auto'?bt.proto:S.proto;
-    if(proto!=='mxw'&&S.depth==4){S.depth=1;save();syncUI();status('Ten protokół drukuje tylko 1 bit – przeliczam')}
+    if(proto!=='mxw'&&S.depth==4){S.depth=1;save();syncUI();status(tr('Ten protokół drukuje tylko 1 bit – przeliczam'))}
     await render();
     const flip=S.flipOut==='yes'||(S.flipOut==='auto'&&proto==='mxw');
     for(let k=1;k<=S.copies;k++){
       const lab=S.copies>1?`(${k}/${S.copies})`:'';
       if(proto==='mxw')await printMXW(out,flip,lab);else await printCat(out,flip,lab);
     }
-    status('Gotowe ✓',1);
-  }catch(e){status('Błąd: '+e.message);log('błąd: '+e.message)}
+    status(tr('Gotowe ✓'),1);
+  }catch(e){status(tr('Błąd: ')+e.message);log(tr('błąd: ')+e.message)}
   finally{busy=false;$('bPrint').disabled=false;try{lock&&lock.release()}catch(e){};setTimeout(()=>$('pFill').style.width='0',2500)}
 };
 
 /* ============ START ============ */
+applyLang();
 if(!navigator.bluetooth)showWarn();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 buildPanels();schedule();

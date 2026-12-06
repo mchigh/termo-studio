@@ -32,7 +32,7 @@ The protocol is detected automatically when you connect. You can also choose it 
 
 ## Usage
 
-> The interface is currently in Polish. Polish labels are given in parentheses below.
+> The interface is available in **English and Polish**. It follows your device language, and you can switch with the EN/PL button in the header. Polish labels are given in parentheses below.
 
 1. Turn on Bluetooth and the printer.
 2. Open the app in Chrome. Optional: menu ⋮ → **Install app** to get a home-screen icon.
