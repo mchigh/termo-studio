@@ -87,6 +87,7 @@ textarea{min-height:90px;resize:vertical}
     <button class="btn" id="bPick" data-t="Zdjęcie">Zdjęcie</button>
     <button class="btn" id="bCam" data-t="Aparat">Aparat</button>
     <button class="btn" id="bCal" data-t="Wzorzec">Wzorzec</button>
+    <button class="btn" id="bT16" data-t="Test 16">Test 16</button>
     <button class="btn" id="bClr" data-t="Wyczyść">Wyczyść</button>
     <button class="btn" id="bZoom" data-t="Lupa">Lupa</button>
     <button class="btn" id="bSim" data-t="Papier">Papier</button>
@@ -150,6 +151,7 @@ const EN={
  'Przyciemnienie półtonów (16 odcieni)':'Midtone darkening (16 shades)','Najjaśniejszy drukowany odcień (16 odcieni)':'Lightest printed shade (16 shades)',
  'W trybie 16 odcieni głowica grzeje słabiej. Przyciemnienie podbija półtony, a próg najjaśniejszego odcienia sprawia, że nawet jasne partie zostawiają ślad na papierze.':'In 16-shade mode the head heats less. Darkening lifts the midtones, and the lightest-shade floor makes sure even light areas leave a mark on the paper.',
  'MXW01: fabrycznie 93. Wartości powyżej 100 działają tylko na drukarkach, które przyjmują pełny zakres 0–255 – sprawdź na wzorcu.':'MXW01: factory default is 93. Values above 100 only help on printers that accept the full 0–255 range – check with the calibration chart.',
+ 'Test 16 odcieni':'16-shade test','intensywność ':'intensity ','energia ':'energy ',
  'Kopie':'Copies','Obróć 180° przy wysyłce':'Rotate 180° when sending','Tak':'Yes','Nie':'No','Szerokość głowicy':'Print head width',
  'Pokaż wszystkie urządzenia BT przy łączeniu':'Show all Bluetooth devices when connecting',
  'Rozmiar paczki BLE':'BLE packet size','Odstęp między paczkami':'Delay between packets','Bity od najmłodszego (LSB first)':'LSB first bit order',
@@ -322,6 +324,7 @@ $('bClr').onclick=()=>{src=null;S.txt='';save();syncUI();schedule()};
 $('bZoom').onclick=()=>{$('stage').classList.toggle('zoom');$('bZoom').classList.toggle('sel')};
 $('bSim').onclick=()=>{$('stage').classList.toggle('sim');$('bSim').classList.toggle('sel')};
 $('bCal').onclick=()=>{src=calibration();schedule()};
+$('bT16').onclick=()=>{if(protoNow()==='mxw'&&S.depth!=4){S.depth=4;save();syncUI()}src={_t16:true};schedule()};
 $('bLang').onclick=()=>{S.lang=S.lang==='pl'?'en':'pl';save();applyLang();if(src&&src._cal){src=calibration()}};
 
 function calibration(){
@@ -337,6 +340,25 @@ function calibration(){
   for(let yy=0;yy<40;yy++)for(let xx=0;xx<40;xx++)if((xx+yy)&1)x.fillRect(330+xx,236+yy,1,1);
   [10,14,20,28].forEach((s,i)=>{x.font=`${s}px "IBM Plex Sans",sans-serif`;x.fillText(`${s}px `+tr('Zażółć gęślą jaźń'),8,310+i*30)});
   c._cal=true;return c;
+}
+/* Test 16: surowe poziomy 0–15 bez obróbki, obok odpowiednik 1-bit */
+function test16(P,L,proto){
+  const W=P,cw=W/2,rh=44,top=48,H=top+8*rh+46,M=L-1,lv=new Uint8Array(W*H),bay=bayer(8);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='middle';
+  x.font='700 17px "IBM Plex Sans",sans-serif';x.fillText(tr('Test 16 odcieni'),6,13);
+  x.font='12px "IBM Plex Mono",monospace';
+  x.fillText((proto==='mxw'?tr('intensywność ')+S.mxInt:tr('energia ')+S.energy+'%')+' · '+new Date().toLocaleDateString(S.lang==='pl'?'pl-PL':'en-GB'),6,30);
+  x.font='10px "IBM Plex Mono",monospace';
+  for(let k=0;k<2;k++){x.fillText('4 bit',k*cw+30,top-6);x.fillText('1 bit',k*cw+110,top-6)}
+  x.font='700 13px "IBM Plex Mono",monospace';
+  for(let i=0;i<16;i++)x.fillText(String(i),(i>>3)*cw+4,top+(i&7)*rh+rh/2);
+  const g=grayFrom(c);for(let i=0;i<g.length;i++)if(g[i]<128)lv[i]=M;
+  const fill=(x0,y0,w,h,n,d)=>{for(let y=y0;y<y0+h;y++)for(let xx=x0;xx<x0+w;xx++)lv[y*W+xx]=(d||L===2)?((n/15)>(bay[y&7][xx&7]+.5)/64?M:0):n};
+  const box=(x0,y0,w,h)=>{for(let xx=x0;xx<x0+w;xx++){lv[y0*W+xx]=M;lv[(y0+h-1)*W+xx]=M}for(let y=y0;y<y0+h;y++){lv[y*W+x0]=M;lv[y*W+x0+w-1]=M}};
+  for(let i=0;i<16;i++){const x0=(i>>3)*cw,y0=top+(i&7)*rh;fill(x0+28,y0+4,76,rh-8,i,false);fill(x0+108,y0+4,76,rh-8,i,true);box(x0+26,y0+2,160,rh-4)}
+  const yr=top+8*rh+8,bw=W/16;for(let i=0;i<16;i++)fill(Math.round(i*bw),yr,Math.round((i+1)*bw)-Math.round(i*bw),30,i,false);
+  return{w:W,h:H,lv,L};
 }
 
 /* ============ OBRÓBKA ============ */
@@ -460,6 +482,7 @@ async function textPart(P,L){
 function protoNow(){return S.proto!=='auto'?S.proto:(bt.proto||'mxw')}
 async function build(){
   const proto=protoNow(),P=proto==='mxw'?384:+S.paperW,L=(S.depth==4&&proto==='mxw')?16:2;
+  if(src&&src._t16)return test16(P,L,proto);
   const parts=[imagePart(P,L),await textPart(P,L)];
   if(S.tpos==='above')parts.reverse();
   const list=parts.filter(Boolean);if(!list.length)return null;
