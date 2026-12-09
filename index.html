@@ -151,7 +151,7 @@ const EN={
  'Przyciemnienie półtonów (16 odcieni)':'Midtone darkening (16 shades)','Najjaśniejszy drukowany odcień (16 odcieni)':'Lightest printed shade (16 shades)',
  'W trybie 16 odcieni głowica grzeje słabiej. Przyciemnienie podbija półtony, a próg najjaśniejszego odcienia sprawia, że nawet jasne partie zostawiają ślad na papierze.':'In 16-shade mode the head heats less. Darkening lifts the midtones, and the lightest-shade floor makes sure even light areas leave a mark on the paper.',
  'MXW01: fabrycznie 93. Wartości powyżej 100 działają tylko na drukarkach, które przyjmują pełny zakres 0–255 – sprawdź na wzorcu.':'MXW01: factory default is 93. Values above 100 only help on printers that accept the full 0–255 range – check with the calibration chart.',
- 'Test 16 odcieni':'16-shade test','intensywność ':'intensity ','energia ':'energy ',
+ 'Foto MXW01 (1 bit)':'Photo MXW01 (1 bit)','Test 16 odcieni':'16-shade test','intensywność ':'intensity ','energia ':'energy ',
  'Kopie':'Copies','Obróć 180° przy wysyłce':'Rotate 180° when sending','Tak':'Yes','Nie':'No','Szerokość głowicy':'Print head width',
  'Pokaż wszystkie urządzenia BT przy łączeniu':'Show all Bluetooth devices when connecting',
  'Rozmiar paczki BLE':'BLE packet size','Odstęp między paczkami':'Delay between packets','Bity od najmłodszego (LSB first)':'LSB first bit order',
@@ -252,7 +252,8 @@ const PRESETS={
   'Raster pop-art':{auto:true,clip:1,bri:0,con:20,gam:1.15,sharp:.5,srad:1,depth:1,algo:'halftone',cell:7,ang:45},
   'Grawerunek':{auto:true,clip:1,bri:0,con:15,gam:1.1,sharp:1,srad:1,depth:1,algo:'lines',cell:5,ang:30,wave:3},
   'Tekst / QR / logo':{auto:false,bri:0,con:0,gam:1,sharp:0,depth:1,algo:'threshold',thr:140},
-  '16 odcieni (MXW01)':{auto:true,clip:.5,bri:0,con:10,gam:1,sharp:.6,srad:1,depth:4,g16:1.8,lmin:3,algo:'fs',str:90,serp:true}
+  'Foto MXW01 (1 bit)':{auto:true,clip:.5,bri:0,con:0,gam:1.6,sharp:.3,srad:1,inv:false,depth:1,algo:'jjn',str:85,serp:true,mxInt:80},
+  '16 odcieni (MXW01)':{auto:true,clip:.5,bri:0,con:10,gam:1,sharp:.4,srad:1,depth:4,g16:1.8,lmin:3,algo:'fs',str:90,serp:true,mxInt:255}
 };
 
 /* ============ UI ============ */
